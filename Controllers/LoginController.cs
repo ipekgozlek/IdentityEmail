@@ -25,8 +25,8 @@ namespace IdentityEmail.Controllers
             var result = await _signInManager.PasswordSignInAsync(
                 userLoginViewModel.Username,
                 userLoginViewModel.Password,
-                false,
-                false);
+                userLoginViewModel.RememberMe,
+                true);
 
             if (result.Succeeded)
             {

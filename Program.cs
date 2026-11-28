@@ -9,6 +9,15 @@ builder.Services.AddDbContext<EmailContext>();
 builder.Services.AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<EmailContext>()
     .AddDefaultTokenProviders();
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+{
+    options.Lockout.MaxFailedAccessAttempts = 3;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(1);
+});
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Message/Inbox";
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

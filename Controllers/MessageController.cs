@@ -1,4 +1,5 @@
-﻿using IdentityEmail.Context;
+﻿using Microsoft.AspNetCore.Authorization;
+using IdentityEmail.Context;
 using IdentityEmail.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IdentityEmail.Controllers
 {
+    [Authorize]
     public class MessageController : Controller
     {
         private readonly EmailContext _context;
