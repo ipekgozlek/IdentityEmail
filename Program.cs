@@ -1,26 +1,32 @@
 using IdentityEmail.Context;
 using IdentityEmail.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<EmailContext>();
 
-builder.Services.AddIdentity<AppUser, IdentityRole>()
-    .AddEntityFrameworkStores<EmailContext>()
-    .AddDefaultTokenProviders();
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
     options.Lockout.MaxFailedAccessAttempts = 3;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(1);
-});
+})
+    .AddEntityFrameworkStores<EmailContext>()
+    .AddDefaultTokenProviders();
+
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Message/Inbox";
+    options.LoginPath = "/Login/SignIn";
 });
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+}
+);
 
 var app = builder.Build();
 

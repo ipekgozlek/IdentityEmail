@@ -32,8 +32,28 @@ namespace IdentityEmail.Controllers
             {
                 return RedirectToAction("Inbox", "Message");
             }
+            else if (result.IsLockedOut)
+            {
+                ModelState.AddModelError("", "Başarısız giriş Kullanıcı hesabı bir süreliğine kilitlendi");
+            }
+            else if (result.IsNotAllowed)
+            {
+                ModelState.AddModelError("", "Önce mail adresinizi doğrulamanız gerekmekte!");
+            }
+            else 
+            {
+                ModelState.AddModelError("", "Kullanıcı adı veya şifre hatalı.");
+            }
+            return View(userLoginViewModel);
+        }
 
-            return View();
+        [HttpPost]    
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("SignIn", "Login");
         }
     }
+
 }
