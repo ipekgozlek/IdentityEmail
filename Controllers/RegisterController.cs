@@ -11,10 +11,12 @@ namespace IdentityEmail.Controllers
 {
     public class RegisterController : Controller
     {
+        private readonly IConfiguration _configuration;
         private readonly UserManager<AppUser> _userManager;
 
-        public RegisterController(UserManager<AppUser> userManager)
+        public RegisterController(IConfiguration configuration, UserManager<AppUser> userManager)
         {
+            _configuration = configuration;
             _userManager = userManager;
         }
         public IActionResult SignUp()
@@ -25,7 +27,7 @@ namespace IdentityEmail.Controllers
         public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
             Random random = new Random();
-            int validationCode =random.Next(100000, 1000000);
+            int validationCode = random.Next(100000, 1000000);
 
             AppUser appUser = new AppUser()
             {
@@ -40,10 +42,10 @@ namespace IdentityEmail.Controllers
 
             if (result.Succeeded)
             {
-              
+
                 MimeMessage mimeMessage = new MimeMessage();
 
-                MailboxAddress mailboxAddressFrom = new MailboxAddress("Identity Postane", "email");
+                MailboxAddress mailboxAddressFrom = new MailboxAddress("Identity Postane", _configuration["Smtp:Email"]);
                 mimeMessage.From.Add(mailboxAddressFrom);
 
                 MailboxAddress mailboxAddressTo = new MailboxAddress(userRegisterViewModel.Name + " " + userRegisterViewModel.Surname, userRegisterViewModel.Email);
@@ -58,11 +60,12 @@ namespace IdentityEmail.Controllers
 
                 SmtpClient smtpClient = new SmtpClient();// SmtpClient .net li olmayanı seç mailkit
 
-                smtpClient.Connect("smtp.gmail.com", 587, false);
-                smtpClient.Authenticate("ipekgg89@gmail.com", "xfbj lbbmi");
-                smtpClient.Send(mimeMessage); // smtpClient SEND  satırını sil bi daha yaz send için .net li olmayanı seç
 
-                smtpClient.Disconnect(true);
+                await smtpClient.ConnectAsync(_configuration["Smtp:Host"], _configuration.GetValue<int>("Smtp:Port"), false);
+                await smtpClient.AuthenticateAsync(_configuration["Smtp:Email"], _configuration["Smtp:Password"]);
+                await smtpClient.SendAsync(mimeMessage); // smtpClient SEND  satırını sil bi daha yaz send için .net li olmayanı seç
+
+                await smtpClient.DisconnectAsync(true);
                 return RedirectToAction("SignIn", "Login");
             }
             return View();
