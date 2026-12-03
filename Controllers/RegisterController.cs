@@ -4,6 +4,7 @@ using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using MimeKit;
 using MimeKit.Utils;
 
@@ -68,7 +69,11 @@ namespace IdentityEmail.Controllers
                 await smtpClient.DisconnectAsync(true);
                 return RedirectToAction("SignIn", "Login");
             }
-            return View();
+            foreach(var item in result.Errors)
+            {
+                ModelState.AddModelError("", item.Description);
+            }
+            return View(userRegisterViewModel);
         }
     }
 }

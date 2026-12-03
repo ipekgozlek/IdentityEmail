@@ -45,6 +45,8 @@ namespace IdentityEmail.Controllers
                 ModelState.AddModelError("", "Kullanıcı adı veya şifre hatalı.");
             }
             return View(userLoginViewModel);
+
+
         }
 
         [HttpPost]    
