@@ -4,6 +4,7 @@ using IdentityEmail.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using IdentityEmail.Models;
 
 namespace IdentityEmail.Controllers
 {
@@ -39,18 +40,34 @@ namespace IdentityEmail.Controllers
 
         [HttpPost]
 
-        public async Task<IActionResult> CreateMessage(Message message)
+        public async Task<IActionResult> CreateMessage(CreateMessageViewModel model)
         {
-            var values = await _userManager.GetUserAsync(User);
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
 
-            message.SendDate = DateTime.Now;
-            message.SenderEmail = values.Email;
-            message.IsRead = false;
-           
+            var receiver = await _userManager.FindByEmailAsync(model.ReceiverEmail);
+            if (receiver == null)
+            {
+                ModelState.AddModelError(nameof(model.ReceiverEmail), "Bu e-posta adresine kayıtlı bir kullanıcı yok.");
+                return View(model);
+            }
+            var sender = await _userManager.GetUserAsync(User);
+
+            var message = new Message
+            {
+                SenderEmail = sender.Email,
+                ReceiverEmail = receiver.Email,
+                Subject = model.Subject,
+                MessageDetail = model.MessageDetail,
+                SendDate = DateTime.Now
+            };
 
             _context.Messages.Add(message);
+            await _context.SaveChangesAsync();
 
-           await _context.SaveChangesAsync();
+            TempData["Success"] = "Mesajınız gönderildi.";
             return RedirectToAction("Sendbox");
         }
 
@@ -79,14 +96,45 @@ namespace IdentityEmail.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             var message = await _context.Messages.FirstOrDefaultAsync(x =>
-                x.MessageId == id && x.ReceiverEmail == user.Email);         
+                x.MessageId == id && x.ReceiverEmail == user.Email);
 
             if (message == null) return NotFound();
 
             message.IsRead = false;
-            await _context.SaveChangesAsync();          
+            await _context.SaveChangesAsync();
 
-            return RedirectToAction("Inbox");      
-        } 
+            return RedirectToAction("Inbox");
+        }
+
+        public async Task<IActionResult> Reply(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && x.ReceiverEmail == user.Email);
+
+            if (original == null) return NotFound();
+
+            var model = new CreateMessageViewModel
+            {
+                ReceiverEmail = original.SenderEmail,
+                Subject = "Re: " + original.Subject,
+                MessageDetail = $"\n\n--- Orijinal Mesaj ---\nGönderen: {original.SenderEmail}\nTarih: {original.SendDate}\nKonu: {original.Subject}\n\n{original.MessageDetail}"
+            };
+            return View("CreateMessage", model);
+        }
+        public async Task<IActionResult> Forward(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && ( x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+
+            if (original == null) return NotFound();
+
+            var model = new CreateMessageViewModel
+            {
+                ReceiverEmail = "",
+                Subject = "Fwd: " + original.Subject,
+                MessageDetail = $"\n\n--- Orijinal Mesaj ---\nGönderen: {original.SenderEmail}\nTarih: {original.SendDate}\nKonu: {original.Subject}\n\n{original.MessageDetail}"
+            };
+            return View("CreateMessage", model);
+        }
     }
 }

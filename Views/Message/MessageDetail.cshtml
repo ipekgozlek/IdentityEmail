@@ -16,11 +16,12 @@
     <div style="white-space: pre-wrap;">@Model.MessageDetail</div>
     <hr />
 
-    <a href="#" class="btn btn-primary">Yanıtla</a>
-    <a href="#" class="btn btn-outline-secondary">İlet</a>
+    <a asp-action="Forward" asp-route-id="@Model.MessageId" class="btn btn-outline-secondary">İlet</a>
 
     @if (ViewBag.IsReceiver)
     {
+            <a asp-action="Reply" asp-route-id="@Model.MessageId" class="btn btn-primary">Yanıtla</a>
+
         <form asp-action="MarkAsUnread" method="post" class="d-inline">
             <input type="hidden" name="id" value="@Model.MessageId" />
             <button class="btn btn-outline-warning">Okunmadı yap</button>
