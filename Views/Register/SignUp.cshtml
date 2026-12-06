@@ -9,26 +9,32 @@
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <label>Adınız</label>
         <input type="text" asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
         <br />
 
         <label>Soyadınız</label>
         <input type="text" asp-for="Surname" class="form-control" />
+        <span asp-validation-for="Surname" class="text-danger"></span>
         <br />
 
         <label>Kullanıcı Adınız</label>
         <input type="text" asp-for="Username" class="form-control" />
+        <span asp-validation-for="Username" class="text-danger"></span>
         <br />
 
         <label>Email Adresiniz</label>
         <input type="text" asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
         <br />
 
         <label>Şifreniz</label>
         <input type="password" asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
         <br />
 
         <label>Şifre Tekrar</label>
         <input type="password" asp-for="ConfirmPassword" class="form-control" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
         <br />
 
         <button class="btn btn-info">Kullanıcıyı Oluştur</button>

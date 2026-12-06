@@ -91,6 +91,9 @@ namespace IdentityEmail.Migrations
                     b.Property<int?>("ValidCode")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ValidCodeExpire")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
@@ -119,6 +122,38 @@ namespace IdentityEmail.Migrations
                     b.HasKey("CategoryId");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            CategoryId = 1,
+                            CategoryName = "İş"
+                        },
+                        new
+                        {
+                            CategoryId = 2,
+                            CategoryName = "Kişisel"
+                        },
+                        new
+                        {
+                            CategoryId = 3,
+                            CategoryName = "Önemli"
+                        },
+                        new
+                        {
+                            CategoryId = 4,
+                            CategoryName = "Eğitim"
+                        },
+                        new
+                        {
+                            CategoryId = 5,
+                            CategoryName = "Finans"
+                        },
+                        new
+                        {
+                            CategoryId = 6,
+                            CategoryName = "Diğer"
+                        });
                 });
 
             modelBuilder.Entity("IdentityEmail.Entities.Message", b =>
@@ -129,34 +164,57 @@ namespace IdentityEmail.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageId"));
 
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsDeletedByReceiver")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeletedBySender")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDraft")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPermanentlyDeletedByReceiver")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPermanentlyDeletedBySender")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsStarredByReceiver")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStarredBySender")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MessageDetail")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ReceiverCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReceiverEmail")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("SendDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("SenderCategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SenderEmail")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Subject")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("MessageId");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("ReceiverCategoryId");
+
+                    b.HasIndex("SenderCategoryId");
 
                     b.ToTable("Messages");
                 });
@@ -296,13 +354,17 @@ namespace IdentityEmail.Migrations
 
             modelBuilder.Entity("IdentityEmail.Entities.Message", b =>
                 {
-                    b.HasOne("IdentityEmail.Entities.Category", "Category")
-                        .WithMany("Messages")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("IdentityEmail.Entities.Category", "ReceiverCategory")
+                        .WithMany()
+                        .HasForeignKey("ReceiverCategoryId");
 
-                    b.Navigation("Category");
+                    b.HasOne("IdentityEmail.Entities.Category", "SenderCategory")
+                        .WithMany()
+                        .HasForeignKey("SenderCategoryId");
+
+                    b.Navigation("ReceiverCategory");
+
+                    b.Navigation("SenderCategory");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -354,11 +416,6 @@ namespace IdentityEmail.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("IdentityEmail.Entities.Category", b =>
-                {
-                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

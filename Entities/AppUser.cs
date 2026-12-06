@@ -9,5 +9,6 @@ namespace IdentityEmail.Entities
         public string? ImageUrl { get; set; }
         public string? Description { get; set; }
         public int? ValidCode { get; set; }
+        public DateTime? ValidCodeExpire { get; set; }
     }
 }

@@ -1,0 +1,35 @@
+﻿@model ConfirmMailViewModel
+@{
+    Layout = null;
+}
+
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+<div class="container">
+    <br /><br />
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    
+        <p><b>@Model.Email</b> adresine gönderilen 6 haneli kodu girin.</p>
+        <input type="hidden" asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+        <br />
+
+        <label>Onay Kodu</label>
+        <input type="number" asp-for="ConfirmCode" class="form-control" />
+        <span asp-validation-for="ConfirmCode" class="text-danger"></span>
+        <br />
+
+      
+
+        <button class="btn btn-info">Doğrula</button>
+    </form>
+
+    <form asp-action="ResendCode" method="post">
+        <input type="hidden" name="email" value="@Model.Email" />
+        <button class="btn btn-link">Kodu tekrar gönder</button>
+    </form>

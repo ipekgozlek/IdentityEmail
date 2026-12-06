@@ -139,7 +139,7 @@
                 foreach (var mail in Model)
                 {
                     var name = SenderName(mail.SenderEmail);
-                    var categoryName = mail.Category?.CategoryName;
+                    var categoryName = mail.ReceiverCategory?.CategoryName;
 
                     <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")">
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>

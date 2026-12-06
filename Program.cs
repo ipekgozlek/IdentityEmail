@@ -1,16 +1,26 @@
 using IdentityEmail.Context;
 using IdentityEmail.Entities;
+using IdentityEmail.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<EmailContext>();
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
     options.Lockout.MaxFailedAccessAttempts = 3;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(1);
+    options.Password.RequiredLength = 5;            // en az kaç karakter
+    options.Password.RequireUppercase = false;          // büyük harf zorunlu mu (true/false)
+    options.Password.RequireLowercase = true;          // küçük harf
+    options.Password.RequireDigit = true;              // rakam
+    options.Password.RequireNonAlphanumeric = true;    // özel karakter (!, @, .)
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedEmail = true;
 })
     .AddEntityFrameworkStores<EmailContext>()
     .AddDefaultTokenProviders();

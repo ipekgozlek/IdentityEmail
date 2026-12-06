@@ -1,23 +1,22 @@
 ﻿using IdentityEmail.Entities;
 using IdentityEmail.Models;
-using MailKit;
-using MailKit.Net.Smtp;
+using IdentityEmail.Services;
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using MimeKit;
-using MimeKit.Utils;
+
+
 
 namespace IdentityEmail.Controllers
 {
     public class RegisterController : Controller
     {
-        private readonly IConfiguration _configuration;
+        private readonly IEmailService _emailService;
         private readonly UserManager<AppUser> _userManager;
 
-        public RegisterController(IConfiguration configuration, UserManager<AppUser> userManager)
+        public RegisterController(IEmailService emailService, UserManager<AppUser> userManager)
         {
-            _configuration = configuration;
+            _emailService = emailService;
             _userManager = userManager;
         }
         public IActionResult SignUp()
@@ -27,6 +26,11 @@ namespace IdentityEmail.Controllers
         [HttpPost]
         public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(userRegisterViewModel);
+            }
+
             Random random = new Random();
             int validationCode = random.Next(100000, 1000000);
 
@@ -36,7 +40,8 @@ namespace IdentityEmail.Controllers
                 Surname = userRegisterViewModel.Surname,
                 Email = userRegisterViewModel.Email,
                 UserName = userRegisterViewModel.Username,
-                ValidCode = validationCode
+                ValidCode = validationCode,
+                ValidCodeExpire = DateTime.UtcNow.AddMinutes(5)
 
             };
             var result = await _userManager.CreateAsync(appUser, userRegisterViewModel.Password);
@@ -44,30 +49,8 @@ namespace IdentityEmail.Controllers
             if (result.Succeeded)
             {
 
-                MimeMessage mimeMessage = new MimeMessage();
-
-                MailboxAddress mailboxAddressFrom = new MailboxAddress("Identity Postane", _configuration["Smtp:Email"]);
-                mimeMessage.From.Add(mailboxAddressFrom);
-
-                MailboxAddress mailboxAddressTo = new MailboxAddress(userRegisterViewModel.Name + " " + userRegisterViewModel.Surname, userRegisterViewModel.Email);
-                mimeMessage.To.Add(mailboxAddressTo);
-
-                mimeMessage.Subject = "Doğrulama Kodu";
-
-                var bodyBuilder = new BodyBuilder();
-                bodyBuilder.TextBody = "Doğrulama Kodunuz: " + validationCode;
-                mimeMessage.Body = bodyBuilder.ToMessageBody();
-
-
-                SmtpClient smtpClient = new SmtpClient();// SmtpClient .net li olmayanı seç mailkit
-
-
-                await smtpClient.ConnectAsync(_configuration["Smtp:Host"], _configuration.GetValue<int>("Smtp:Port"), false);
-                await smtpClient.AuthenticateAsync(_configuration["Smtp:Email"], _configuration["Smtp:Password"]);
-                await smtpClient.SendAsync(mimeMessage); // smtpClient SEND  satırını sil bi daha yaz send için .net li olmayanı seç
-
-                await smtpClient.DisconnectAsync(true);
-                return RedirectToAction("SignIn", "Login");
+               await _emailService.SendAsync(userRegisterViewModel.Email, userRegisterViewModel.Name + " " + userRegisterViewModel.Surname, "Doğrulama Kodu", "Doğrulama Kodunuz: " + validationCode);
+                return RedirectToAction("Index", "ConfirmMail", new { email = appUser.Email });
             }
             foreach(var item in result.Errors)
             {
