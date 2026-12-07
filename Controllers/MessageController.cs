@@ -275,9 +275,7 @@ namespace IdentityEmail.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
             var list = await _context.Messages
-                .Where(x =>
-                    (x.ReceiverEmail == user.Email && x.IsDraft)
-                 || (x.SenderEmail == user.Email && x.IsDraft))
+                .Where(x => (x.SenderEmail == user.Email && x.IsDraft))
                 .OrderByDescending(x => x.SendDate)
                 .ToListAsync();
             return View(list);
@@ -286,21 +284,21 @@ namespace IdentityEmail.Controllers
         public async Task<IActionResult> EditDraft(int id)
         {
             var user = await _userManager.GetUserAsync(User);
-            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && x.ReceiverEmail == user.Email && x.IsDraft);
+            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && x.SenderEmail == user.Email && x.IsDraft);
 
             if (original == null) return NotFound();
 
             var model = new CreateMessageViewModel
             {
                 DraftId = original.MessageId,
-                ReceiverEmail = original.SenderEmail,
-                Subject = "Re: " + original.Subject,
-                MessageDetail = $"\n\n--- Orijinal Mesaj ---\nGönderen: {original.SenderEmail}\nTarih: {original.SendDate}\nKonu: {original.Subject}\n\n{original.MessageDetail}"
+                ReceiverEmail = original.ReceiverEmail,
+                Subject = original.Subject,
+                MessageDetail = original.MessageDetail
             };
             return View("CreateMessage", model);
 
         }
-
+        [HttpPost]
         public async Task<IActionResult> DeleteDraft(int id)
         {
             var user = await _userManager.GetUserAsync(User);
