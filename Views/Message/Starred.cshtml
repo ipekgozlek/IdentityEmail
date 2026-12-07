@@ -1,0 +1,35 @@
+﻿@model List<IdentityEmail.Entities.Message>
+@{
+    ViewData["Title"] = "Yıldızlı Mesajlar";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<main class="inbox-container">
+    <section class="inbox-panel p-4">
+        <h1>Yıldızlı Mesajlar (@Model.Count)</h1>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kimden</th>
+                    <th>Kime</th>
+                    <th>Konu</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SenderEmail</td>
+                        <td>@item.ReceiverEmail</td>
+                        <td>
+                            <a asp-action="MessageDetail" asp-route-id="@item.MessageId">@item.Subject</a>
+                        </td>
+                        <td>@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</main>

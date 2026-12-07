@@ -70,6 +70,10 @@
 }
 
 <main class="inbox-container">
+    @if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
 
     <div class="inbox-header">
         <div>

@@ -17,6 +17,15 @@
     <hr />
 
     <a asp-action="Forward" asp-route-id="@Model.MessageId" class="btn btn-outline-secondary">İlet</a>
+    <form asp-action="MoveToTrash" method="post" class="d-inline">
+        <input type="hidden" name="id" value="@Model.MessageId" />
+        <button class="btn btn-outline-danger">🗑️ Sil</button>
+    </form>
+    <form asp-action="ToggleStar" method="post" class="d-inline">
+        <input type="hidden" name="id" value="@Model.MessageId" />
+        <button class="btn btn-outline-warning">@(ViewBag.IsStarred ? "★ Yıldızı kaldır" : "☆ Yıldızla")</button>
+    </form>
+
 
     @if (ViewBag.IsReceiver)
     {
@@ -24,7 +33,7 @@
 
         <form asp-action="MarkAsUnread" method="post" class="d-inline">
             <input type="hidden" name="id" value="@Model.MessageId" />
-            <button class="btn btn-outline-warning">Okunmadı yap</button>
+            <button class="btn btn-outline-dark">Okunmadı yap</button>
         </form>
     }
 </div>

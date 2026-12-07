@@ -1,0 +1,46 @@
+﻿@model List<IdentityEmail.Entities.Message>
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<main class="inbox-container">
+    <section class="inbox-panel p-4">
+        <h1>Çöp Kutusu (@Model.Count)</h1>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Kimden</th><th>Kime</th><th>Konu</th><th>Tarih</th><th>İşlemler</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SenderEmail</td>
+                        <td>@item.ReceiverEmail</td>
+                        <td><a asp-action="MessageDetail" asp-route-id="@item.MessageId">@item.Subject</a></td>
+                        <td>@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <form asp-action="Restore" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.MessageId" />
+                                <button class="btn btn-sm btn-outline-success">Geri yükle</button>
+                            </form>
+                            <form asp-action="DeletePermanently" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.MessageId" />
+                                <button class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Bu mesaj kalıcı olarak silinecek. Emin misiniz?')">
+                                    Kalıcı sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</main>

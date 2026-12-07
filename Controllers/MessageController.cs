@@ -55,16 +55,26 @@ namespace IdentityEmail.Controllers
             }
             var sender = await _userManager.GetUserAsync(User);
 
-            var message = new Message
+            Message? message;
+            if (model.DraftId.HasValue)
             {
-                SenderEmail = sender.Email,
-                ReceiverEmail = receiver.Email,
-                Subject = model.Subject,
-                MessageDetail = model.MessageDetail,
-                SendDate = DateTime.Now
-            };
+                message = await _context.Messages.FirstOrDefaultAsync(x =>
+                    x.MessageId == model.DraftId && x.SenderEmail == sender.Email && x.IsDraft);
+                if (message == null) return NotFound();
+                message.IsDraft = false;         
+            }
+            else
+            {
+                message = new Message();
+                _context.Messages.Add(message);
+            }
 
-            _context.Messages.Add(message);
+            message.SenderEmail = sender.Email;
+            message.ReceiverEmail = receiver.Email;
+            message.Subject = model.Subject;
+            message.MessageDetail = model.MessageDetail;
+            message.SendDate = DateTime.Now;
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Mesajınız gönderildi.";
@@ -87,6 +97,7 @@ namespace IdentityEmail.Controllers
             }
 
             ViewBag.IsReceiver = message.ReceiverEmail == user.Email;
+            ViewBag.IsStarred = ViewBag.IsReceiver ? message.IsStarredByReceiver : message.IsStarredBySender;
             return View(message);
         }
 
@@ -124,7 +135,7 @@ namespace IdentityEmail.Controllers
         public async Task<IActionResult> Forward(int id)
         {
             var user = await _userManager.GetUserAsync(User);
-            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && ( x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
 
             if (original == null) return NotFound();
 
@@ -135,6 +146,172 @@ namespace IdentityEmail.Controllers
                 MessageDetail = $"\n\n--- Orijinal Mesaj ---\nGönderen: {original.SenderEmail}\nTarih: {original.SendDate}\nKonu: {original.Subject}\n\n{original.MessageDetail}"
             };
             return View("CreateMessage", model);
+        }
+        [HttpPost]
+        public async Task<IActionResult> ToggleStar(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>
+                x.MessageId == id && (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            if (message == null) return NotFound();
+
+            if (message.ReceiverEmail == user.Email)
+                message.IsStarredByReceiver = !message.IsStarredByReceiver;
+            else
+                message.IsStarredBySender = !message.IsStarredBySender;
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction("MessageDetail", new { id });
+        }
+        public async Task<IActionResult> Starred()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var list = await _context.Messages
+                .Where(x =>
+                    (x.ReceiverEmail == user.Email && x.IsStarredByReceiver && !x.IsDeletedByReceiver)
+                 || (x.SenderEmail == user.Email && x.IsStarredBySender && !x.IsDeletedBySender))
+                .OrderByDescending(x => x.SendDate)
+                .ToListAsync();
+            return View(list);
+        }
+        [HttpPost]
+        public async Task<IActionResult> MoveToTrash(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>
+                x.MessageId == id && (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            if (message == null) return NotFound();
+
+            if (message.ReceiverEmail == user.Email)
+                message.IsDeletedByReceiver = true;
+            else
+                message.IsDeletedBySender = true;
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Mesaj çöp kutusuna taşındı.";
+            return RedirectToAction("Inbox");
+
+        }
+
+        public async Task<IActionResult> Trash()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var list = await _context.Messages
+                .Where(x =>
+                    (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver && !x.IsPermanentlyDeletedByReceiver)
+                 || (x.SenderEmail == user.Email && x.IsDeletedBySender && !x.IsPermanentlyDeletedBySender))
+                .OrderByDescending(x => x.SendDate)
+                .ToListAsync();
+            return View(list);
+        }
+        [HttpPost]
+        public async Task<IActionResult> Restore(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>
+                x.MessageId == id && (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
+            if (message == null) return NotFound();
+
+            if (message.ReceiverEmail == user.Email)
+                message.IsDeletedByReceiver = false;
+            else
+                message.IsDeletedBySender = false;
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Mesaj geri yüklendi.";
+            return RedirectToAction("Trash");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeletePermanently(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var message = await _context.Messages.FirstOrDefaultAsync(x =>
+     x.MessageId == id &&
+     ((x.ReceiverEmail == user.Email && x.IsDeletedByReceiver && !x.IsPermanentlyDeletedByReceiver)
+      || (x.SenderEmail == user.Email && x.IsDeletedBySender && !x.IsPermanentlyDeletedBySender)));
+            if (message == null) return NotFound();
+            if (message.ReceiverEmail == user.Email)
+                message.IsPermanentlyDeletedByReceiver = true;
+            else
+                message.IsPermanentlyDeletedBySender = true;
+            if (message.IsPermanentlyDeletedByReceiver && message.IsPermanentlyDeletedBySender)
+            {
+                _context.Messages.Remove(message);
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Mesaj kalıcı olarak silindi.";
+            return RedirectToAction("Trash");
+        }
+        [HttpPost]
+        public async Task<IActionResult> SaveDraft(CreateMessageViewModel model)
+        {
+
+            var user = await _userManager.GetUserAsync(User);
+
+            Message? draft;
+            if (model.DraftId.HasValue)      // var olan taslak güncelleniyor
+            {
+                draft = await _context.Messages.FirstOrDefaultAsync(x =>
+                    x.MessageId == model.DraftId && x.SenderEmail == user.Email && x.IsDraft);
+                if (draft == null) return NotFound();
+            }
+            else                             // yeni taslak
+            {
+                draft = new Message { SenderEmail = user.Email, IsDraft = true };
+                _context.Messages.Add(draft);
+            }
+
+            draft.ReceiverEmail = model.ReceiverEmail;
+            draft.Subject = model.Subject;
+            draft.MessageDetail = model.MessageDetail;
+            draft.SendDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Taslak kaydedildi.";
+            return RedirectToAction("Drafts");
+        }
+        public async Task<IActionResult> Drafts()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var list = await _context.Messages
+                .Where(x =>
+                    (x.ReceiverEmail == user.Email && x.IsDraft)
+                 || (x.SenderEmail == user.Email && x.IsDraft))
+                .OrderByDescending(x => x.SendDate)
+                .ToListAsync();
+            return View(list);
+
+        }
+        public async Task<IActionResult> EditDraft(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var original = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id && x.ReceiverEmail == user.Email && x.IsDraft);
+
+            if (original == null) return NotFound();
+
+            var model = new CreateMessageViewModel
+            {
+                DraftId = original.MessageId,
+                ReceiverEmail = original.SenderEmail,
+                Subject = "Re: " + original.Subject,
+                MessageDetail = $"\n\n--- Orijinal Mesaj ---\nGönderen: {original.SenderEmail}\nTarih: {original.SendDate}\nKonu: {original.Subject}\n\n{original.MessageDetail}"
+            };
+            return View("CreateMessage", model);
+
+        }
+
+        public async Task<IActionResult> DeleteDraft(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var draft = await _context.Messages.FirstOrDefaultAsync(x =>
+                x.MessageId == id && x.SenderEmail == user.Email && x.IsDraft);
+            if (draft == null) return NotFound();
+
+            _context.Messages.Remove(draft);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Taslak silindi.";
+            return RedirectToAction("Drafts");
         }
     }
 }

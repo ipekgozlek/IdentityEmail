@@ -150,6 +150,7 @@
     </div>
 
     <form asp-action="CreateMessage" method="post" id="composeForm" autocomplete="off">
+        <input type="hidden" asp-for="DraftId" />
         <section class="inbox-panel compose-panel">
 
             <div asp-validation-summary="ModelOnly" class="alert alert-danger m-3 mb-0"></div>
@@ -194,6 +195,9 @@
                     <span>Gönder</span>
                 </button>
 
+                <button type="submit" asp-action="SaveDraft" formnovalidate class="btn btn-outline-secondary">
+    <i class="bi bi-file-earmark-text"></i> Taslak olarak kaydet
+</button>
                 <a asp-action="Inbox" class="icon-btn" id="discardBtn"
                    data-bs-toggle="tooltip" data-bs-title="Vazgeç" aria-label="Vazgeç">
                     <i class="bi bi-trash3"></i>
@@ -235,6 +239,7 @@
 
         // Çift gönderimi engelle
         form.addEventListener('submit', (e) => {
+                if (e.submitter?.hasAttribute('formnovalidate')) { submitting = true; return; }
             if (!form.checkValidity()) return;
             if (submitting) { e.preventDefault(); return; }
             submitting = true;

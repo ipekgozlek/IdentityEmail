@@ -152,14 +152,7 @@
                     return;
                 }
 
-                // Mesaja tıklandı: demo olarak okundu yapılır.
-                // MVC'de bu bağlantı /Mail/Detail/{id} sayfasına gidecek.
-                if (event.target.closest('.mail-body')) {
-                    event.preventDefault();
-                    mail.dataset.read = 'true';
-                    updateCounts();
-                    applyFilters();
-                }
+                
             });
 
 

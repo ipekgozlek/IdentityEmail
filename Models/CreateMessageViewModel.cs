@@ -11,5 +11,6 @@ namespace IdentityEmail.Models
         public string Subject { get; set; }
         [Required(ErrorMessage = "Mesaj içeriği zorunludur")]
         public string MessageDetail { get; set; }
+        public int? DraftId { get; set; }
     }
 }
