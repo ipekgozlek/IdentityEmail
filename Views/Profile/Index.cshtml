@@ -1,0 +1,64 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    var initials = $"{Model.Name?.FirstOrDefault()}{Model.Surname?.FirstOrDefault()}".ToUpper();
+}
+<main class="inbox-container">
+    <section class="inbox-panel p-4" style="max-width:720px">
+        <h3 class="mb-4"><i class="bi bi-person"></i> Profilim</h3>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <input type="hidden" asp-for="Email" />
+            <input type="hidden" asp-for="UserName" />
+            <input type="hidden" asp-for="ImageUrl" />
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="Profil fotoğrafı" class="rounded-circle" style="width:88px;height:88px;object-fit:cover" />
+                }
+                else
+                {
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center fs-3" style="width:88px;height:88px">@initials</div>
+                }
+                <div class="flex-grow-1">
+                    <label asp-for="Image" class="form-label">Profil fotoğrafı</label>
+                    <input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                    <span asp-validation-for="Image" class="text-danger small"></span>
+                    <div class="form-text">jpg, png veya webp · en fazla 2 MB</div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label">Ad</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Surname" class="form-label">Soyad</label>
+                    <input asp-for="Surname" class="form-control" />
+                    <span asp-validation-for="Surname" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kullanıcı adı</label>
+                    <input value="@Model.UserName" class="form-control" disabled />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">E-posta</label>
+                    <input value="@Model.Email" class="form-control" disabled />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-4">Kaydet</button>
+        </form>
+    </section>
+</main>
