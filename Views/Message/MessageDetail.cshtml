@@ -29,11 +29,24 @@
 
     @if (ViewBag.IsReceiver)
     {
-            <a asp-action="Reply" asp-route-id="@Model.MessageId" class="btn btn-primary">Yanıtla</a>
+        <a asp-action="Reply" asp-route-id="@Model.MessageId" class="btn btn-primary">Yanıtla</a>
 
         <form asp-action="MarkAsUnread" method="post" class="d-inline">
             <input type="hidden" name="id" value="@Model.MessageId" />
             <button class="btn btn-outline-dark">Okunmadı yap</button>
         </form>
     }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mt-3">@TempData["Success"]</div>
+    }
+    <form asp-action="SetCategory" method="post" class="d-flex gap-2 align-items-center mt-3">
+        <input type="hidden" name="id" value="@Model.MessageId" />
+        <select name="categoryId" class="form-select form-select-sm" style="width:auto"
+                asp-items="@(new SelectList((List<Category>)ViewBag.Categories, "CategoryId", "CategoryName", (int?)ViewBag.CategoryId))">
+            <option value="">Etiket yok</option>
+        </select>
+        <button class="btn btn-sm btn-outline-primary">🏷️ Etiketi kaydet</button>
+    </form>
+</div>
 </div>

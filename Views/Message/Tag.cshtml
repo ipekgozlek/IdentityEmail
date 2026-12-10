@@ -1,0 +1,35 @@
+﻿@model List<Message>
+@{
+    ViewData["Title"] = "Etiket: " + ViewBag.CategoryName;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+<main class="inbox-container">
+    <section class="inbox-panel p-4">
+        <h3 class="mb-3"><i class="bi bi-tag-fill"></i> @ViewBag.CategoryName</h3>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Bu etikette henüz mesaj yok.</p>
+        }
+        else
+        {
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th>Gönderen</th><th>Alıcı</th><th>Konu</th><th>Tarih</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.SenderEmail</td>
+                            <td>@item.ReceiverEmail</td>
+                            <td>@item.Subject</td>
+                            <td>@item.SendDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><a asp-action="MessageDetail" asp-route-id="@item.MessageId" class="btn btn-sm btn-light">Aç</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</main>

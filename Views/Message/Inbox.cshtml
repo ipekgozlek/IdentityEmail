@@ -61,10 +61,10 @@
     public string LabelClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
     {
         "iş" => "label-work",
-        "önemli" => "label-important",
-        "fatura" => "label-invoice",
         "kişisel" => "label-personal",
-        "destek" => "label-support",
+        "önemli" => "label-important",
+        "eğitim" => "label-support",
+        "finans" => "label-invoice",
         _ => "label-work"
     };
 }

@@ -1,12 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using IdentityEmail.Context;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace IdentityEmail.ViewComponents.MessageLayoutViewComponents
 {
-    public class MessageLayoutSidebarComponentPartial:ViewComponent
+    public class MessageLayoutSidebarComponentPartial : ViewComponent
     {
-        public IViewComponentResult Invoke()
+        private readonly EmailContext _context;
+
+        public MessageLayoutSidebarComponentPartial(EmailContext context)
         {
-            return View();
+            _context = context;
+        }
+
+        public async Task<IViewComponentResult> InvokeAsync()
+        {
+            var categories = await _context.Categories.ToListAsync();
+            return View(categories);
         }
     }
 }
