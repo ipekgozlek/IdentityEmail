@@ -85,7 +85,7 @@
             </h1>
             <p class="inbox-subtitle">Gelen mesajlarınızı görüntüleyin ve yönetin.</p>
         </div>
-        <span class="inbox-updated"><i class="bi bi-arrow-repeat me-1"></i>Son eşitleme: bugün @DateTime.Now.ToString("HH:mm", tr)</span>
+
     </div>
 
     <!-- Filtreler ve arama -->
@@ -98,51 +98,28 @@
                 Okunmamış <span class="filter-count" data-count="unread">@unreadCount</span>
             </button>
         </div>
-@if (!string.IsNullOrEmpty(ViewBag.Search as string))
-{
-    <div class="small text-muted mb-2">
-        "<b>@ViewBag.Search</b>" için @totalCount sonuç · <a asp-action="Inbox">Aramayı temizle</a>
-    </div>
-}
+
 
         <form asp-action="Inbox" method="get" class="inbox-search">
     <i class="bi bi-search"></i>
     <input type="search" name="search" value="@ViewBag.Search" id="inboxSearch" placeholder="Gönderen, konu veya içerikte ara (Enter)" aria-label="Gelen kutusunda ara">
 </form>
     </div>
+    @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+{
+    <div class="small text-muted mb-2">
+        "<b>@ViewBag.Search</b>" için @totalCount sonuç · <a asp-action="Inbox">Aramayı temizle</a>
+    </div>
+}
 
     <section class="inbox-panel">
 
         <!-- Toplu işlem araç çubuğu -->
-        <div class="inbox-toolbar" id="inboxToolbar">
-            <input class="form-check-input" type="checkbox" id="selectAll" data-bs-toggle="tooltip" data-bs-title="Tümünü seç" aria-label="Tümünü seç">
-
-            <span class="toolbar-divider"></span>
-
-            <button type="button" class="icon-btn bulk-action" id="markReadBtn" data-bs-toggle="tooltip" data-bs-title="Okundu olarak işaretle" aria-label="Okundu olarak işaretle">
-                <i class="bi bi-envelope-open"></i>
-            </button>
-            <button type="button" class="icon-btn bulk-action" id="markUnreadBtn" data-bs-toggle="tooltip" data-bs-title="Okunmadı olarak işaretle" aria-label="Okunmadı olarak işaretle">
-                <i class="bi bi-envelope"></i>
-            </button>
-            <button type="button" class="icon-btn bulk-action" id="deleteBtn" data-bs-toggle="tooltip" data-bs-title="Sil" aria-label="Sil">
-                <i class="bi bi-trash3"></i>
-            </button>
-
-            <span class="toolbar-divider"></span>
-
-            <a asp-action="Inbox" class="icon-btn" id="refreshBtn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
-                <i class="bi bi-arrow-clockwise"></i>
-            </a>
-
-            <span class="selection-info" id="selectionInfo"></span>
-
-            <div class="toolbar-pagination">
-                <span>@(totalCount == 0 ? "0" : $"1–{totalCount}") / @totalCount</span>
-                <button type="button" class="icon-btn" disabled aria-label="Önceki sayfa"><i class="bi bi-chevron-left"></i></button>
-                <button type="button" class="icon-btn" disabled aria-label="Sonraki sayfa"><i class="bi bi-chevron-right"></i></button>
-            </div>
-        </div>
+       <div class="inbox-toolbar">
+    <a asp-action="Inbox" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
+        <i class="bi bi-arrow-clockwise"></i>
+    </a>
+</div>
 
         <ul class="mail-list" id="mailList">
             @if (Model != null)
@@ -153,7 +130,7 @@
                     var categoryName = mail.ReceiverCategory?.CategoryName;
 
                     <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")">
-                        <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
+                      
                         <span class="mail-avatar @AvatarClass(mail.SenderEmail)">@Initials(name)</span>
                         <span class="mail-sender" title="@mail.SenderEmail">@name</span>
                         <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
@@ -181,7 +158,7 @@
 
         <div class="inbox-footer">
             <span>Bu klasörde <span id="footerTotal">@totalCount</span> mesaj bulunuyor.</span>
-            <span class="d-none d-sm-inline">Mesajlar 30 gün sonra arşive taşınır.</span>
+         
         </div>
     </section>
 </main>

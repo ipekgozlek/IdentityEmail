@@ -18,5 +18,9 @@ namespace IdentityEmail.Controllers
         {
             return View();
         }
+        public IActionResult Page500()
+        {
+            return View();
+        }
     }
 }
