@@ -20,20 +20,57 @@ namespace IdentityEmail.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Inbox()
+        public async Task<IActionResult> Inbox(string? search)
         {
             var value = await _userManager.GetUserAsync(User);
-            var messageInboxList = await _context.Messages.Include(x => x.ReceiverCategory).Where(x => x.ReceiverEmail == value.Email && !x.IsDraft && !x.IsDeletedByReceiver).OrderByDescending(x => x.SendDate).ToListAsync();
+            var query = _context.Messages
+                .Include(x => x.ReceiverCategory)
+                .Where(x => x.ReceiverEmail == value.Email && !x.IsDraft && !x.IsDeletedByReceiver);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(x => x.Subject.Contains(search)
+                                      || x.MessageDetail.Contains(search)
+                                      || x.SenderEmail.Contains(search));
+            }
+
+            var messageInboxList = await query.OrderByDescending(x => x.SendDate).ToListAsync();
+
+            ViewBag.Search = search;
+            var senderEmails = messageInboxList.Select(x => x.SenderEmail).Distinct().ToList();
+
+            ViewBag.SenderNames = await _userManager.Users
+                .Where(u => senderEmails.Contains(u.Email))
+                .ToDictionaryAsync(u => u.Email!, u => u.Name + " " + u.Surname);
+
             return View(messageInboxList);
         }
-        public async Task<IActionResult> Sendbox()
+        public async Task<IActionResult> Sendbox(string? search)
         {
             var value = await _userManager.GetUserAsync(User);
-            var messageList = await _context.Messages.Where(x => x.SenderEmail == value.Email && !x.IsDraft && !x.IsDeletedBySender).OrderByDescending(x => x.SendDate).ToListAsync();
+            var query = _context.Messages
+                .Where(x => x.SenderEmail == value.Email && !x.IsDraft && !x.IsDeletedBySender);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(x => x.Subject.Contains(search)
+                                      || x.MessageDetail.Contains(search)
+                                      || x.ReceiverEmail.Contains(search));
+            }
+
+            var messageList = await query.OrderByDescending(x => x.SendDate).ToListAsync();
+
+            ViewBag.Search = search;
+            var receiverEmails = messageList.Select(x => x.ReceiverEmail).Distinct().ToList();
+
+            ViewBag.ReceiverNames = await _userManager.Users
+                .Where(u => receiverEmails.Contains(u.Email))
+                .ToDictionaryAsync(u => u.Email!, u => u.Name + " " + u.Surname);
+
             return View(messageList);
         }
         public IActionResult CreateMessage()
-        {
+        { 
 
             return View();
         }
@@ -252,13 +289,13 @@ namespace IdentityEmail.Controllers
             var user = await _userManager.GetUserAsync(User);
 
             Message? draft;
-            if (model.DraftId.HasValue)      // var olan taslak güncelleniyor
+            if (model.DraftId.HasValue) 
             {
                 draft = await _context.Messages.FirstOrDefaultAsync(x =>
                     x.MessageId == model.DraftId && x.SenderEmail == user.Email && x.IsDraft);
                 if (draft == null) return NotFound();
             }
-            else                             // yeni taslak
+            else        
             {
                 draft = new Message { SenderEmail = user.Email, IsDraft = true };
                 _context.Messages.Add(draft);
@@ -318,7 +355,7 @@ namespace IdentityEmail.Controllers
         {
             var user = await _userManager.GetUserAsync(User);
 
-            
+
             var message = await _context.Messages.FirstOrDefaultAsync(x => x.MessageId == id &&
     (x.ReceiverEmail == user.Email || x.SenderEmail == user.Email));
             if (message == null) return NotFound();
@@ -326,7 +363,7 @@ namespace IdentityEmail.Controllers
             if (categoryId.HasValue && !await _context.Categories.AnyAsync(x => x.CategoryId == categoryId))
                 return BadRequest();
 
-       
+
             if (message.ReceiverEmail == user.Email) message.ReceiverCategoryId = categoryId;
             else message.SenderCategoryId = categoryId;
 
@@ -336,7 +373,7 @@ namespace IdentityEmail.Controllers
         }
         public async Task<IActionResult> Tag(int id)
         {
-            var category = await _context.Categories.FindAsync(id); 
+            var category = await _context.Categories.FindAsync(id);
             if (category == null) return NotFound();
 
             var user = await _userManager.GetUserAsync(User);

@@ -10,11 +10,13 @@ namespace IdentityEmail.Controllers
     public class ProfileController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
         private readonly IWebHostEnvironment _env; 
 
-        public ProfileController(UserManager<AppUser> userManager, IWebHostEnvironment env)
+        public ProfileController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IWebHostEnvironment env)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _env = env;
         }
 
@@ -86,5 +88,33 @@ namespace IdentityEmail.Controllers
             }
             return View(model);
         }
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var user = await _userManager.GetUserAsync(User);
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);  
+                TempData["Success"] = "Şifreniz başarıyla değiştirildi.";
+                return RedirectToAction("Index");   // profil sayfasına dön
+            }
+
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+            return View(model);
+        }
+
     }
 }

@@ -24,7 +24,10 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 })
     .AddEntityFrameworkStores<EmailContext>()
     .AddDefaultTokenProviders();
-
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+{
+    options.TokenLifespan = TimeSpan.FromMinutes(30);
+});
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

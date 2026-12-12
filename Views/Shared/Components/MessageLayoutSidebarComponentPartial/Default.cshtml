@@ -44,7 +44,7 @@
     <nav class="sidebar-nav">
         <div class="sidebar-heading">Ana Menü</div>
         <ul class="sidebar-menu">
-            <li><a href="#" class="sidebar-link"><i class="bi bi-grid"></i>Dashboard</a></li>
+        <li><a asp-controller="Dashboard" asp-action="Index" class="sidebar-link @Active("Dashboard", "Index")"><i class="bi bi-grid"></i>Dashboard</a></li>
             <li>
                 <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @Active("Message", "Inbox")">
                     <i class="bi bi-inbox"></i>Gelen Kutusu
@@ -87,7 +87,11 @@
         <div class="sidebar-heading">Hesap</div>
         <ul class="sidebar-menu">
             <li><a asp-controller="Profile" asp-action="Index" class="sidebar-link"><i class="bi bi-person"></i>Profilim</a></li>
-            <li><a asp-controller="Message" asp-action="Settings" class="sidebar-link"><i class="bi bi-gear"></i>Ayarlar</a></li>
+            <li>
+                <a asp-controller="Profile" asp-action="ChangePassword" class="sidebar-link @Active("Profile", "ChangePassword")">
+                    <i class="bi bi-gear"></i>Ayarlar
+                </a>
+            </li>
         </ul>
 
         <div class="sidebar-heading">Etiketler</div>

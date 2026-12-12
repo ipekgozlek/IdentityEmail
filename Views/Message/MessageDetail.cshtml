@@ -5,8 +5,14 @@
 }
 
 <div class="container py-4">
-    <a asp-action="Inbox" class="btn btn-sm btn-light mb-3">← Gelen Kutusu</a>
-
+    @if (ViewBag.IsReceiver)
+    {
+        <a asp-action="Inbox" class="btn btn-sm btn-light mb-3">← Gelen Kutusu</a>
+    }
+    else
+    {
+        <a asp-action="Sendbox" class="btn btn-sm btn-light mb-3">← Gönderilenler</a>
+    }
     <h3>@Model.Subject</h3>
     <p class="mb-1"><b>Gönderen:</b> @Model.SenderEmail</p>
     <p class="mb-1"><b>Alıcı:</b> @Model.ReceiverEmail</p>
@@ -48,5 +54,4 @@
         </select>
         <button class="btn btn-sm btn-outline-primary">🏷️ Etiketi kaydet</button>
     </form>
-</div>
 </div>

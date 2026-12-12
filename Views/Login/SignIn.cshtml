@@ -9,6 +9,10 @@
     <div class="container">
         <br /><br />
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
         <label>Kullanıcı Adı</label>
         <input type="text" asp-for="Username" class="form-control" />
         <br />
@@ -22,5 +26,6 @@
 </div>
 <br />
         <button class="btn btn-info">Giriş Yap</button>
+        <a asp-controller="Password" asp-action="ForgotPassword" class="d-block mt-3">Şifremi unuttum</a>
     </div>
 </form>

@@ -7,6 +7,7 @@
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
     var tr = new CultureInfo("tr-TR");
+    var senderNames = ViewBag.SenderNames as Dictionary<string, string> ?? new Dictionary<string, string>();
     var totalCount = Model?.Count ?? 0;
     var unreadCount = Model?.Count(x => !x.IsRead) ?? 0;
 }
@@ -97,11 +98,17 @@
                 Okunmamış <span class="filter-count" data-count="unread">@unreadCount</span>
             </button>
         </div>
+@if (!string.IsNullOrEmpty(ViewBag.Search as string))
+{
+    <div class="small text-muted mb-2">
+        "<b>@ViewBag.Search</b>" için @totalCount sonuç · <a asp-action="Inbox">Aramayı temizle</a>
+    </div>
+}
 
-        <div class="inbox-search">
-            <i class="bi bi-search"></i>
-            <input type="search" id="inboxSearch" placeholder="Gönderen, konu veya içerikte ara" aria-label="Gelen kutusunda ara">
-        </div>
+        <form asp-action="Inbox" method="get" class="inbox-search">
+    <i class="bi bi-search"></i>
+    <input type="search" name="search" value="@ViewBag.Search" id="inboxSearch" placeholder="Gönderen, konu veya içerikte ara (Enter)" aria-label="Gelen kutusunda ara">
+</form>
     </div>
 
     <section class="inbox-panel">
@@ -142,7 +149,7 @@
             {
                 foreach (var mail in Model)
                 {
-                    var name = SenderName(mail.SenderEmail);
+                    var name = senderNames.TryGetValue(mail.SenderEmail, out var fullName) ? fullName : SenderName(mail.SenderEmail);
                     var categoryName = mail.ReceiverCategory?.CategoryName;
 
                     <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")">
