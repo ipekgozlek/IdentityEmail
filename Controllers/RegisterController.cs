@@ -13,11 +13,13 @@ namespace IdentityEmail.Controllers
     {
         private readonly IEmailService _emailService;
         private readonly UserManager<AppUser> _userManager;
+        private readonly ILogger<RegisterController> _logger;
 
-        public RegisterController(IEmailService emailService, UserManager<AppUser> userManager)
+        public RegisterController(IEmailService emailService, UserManager<AppUser> userManager, ILogger<RegisterController> logger)
         {
             _emailService = emailService;
             _userManager = userManager;
+            _logger = logger;
         }
         public IActionResult SignUp()
         {
@@ -49,7 +51,15 @@ namespace IdentityEmail.Controllers
             if (result.Succeeded)
             {
 
-               await _emailService.SendAsync(userRegisterViewModel.Email, userRegisterViewModel.Name + " " + userRegisterViewModel.Surname, "Doğrulama Kodu", "Doğrulama Kodunuz: " + validationCode);
+                try
+                {
+                    await _emailService.SendAsync(appUser.Email, appUser.Name + " " + appUser.Surname, "Doğrulama Kodu", "Doğrulama Kodunuz: " + validationCode);   
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Doğrulama maili gönderilemedi: {Email}", appUser.Email);
+                    TempData["Message"] = "Kaydınız oluşturuldu ama doğrulama kodu gönderilemedi. 'Kodu tekrar gönder' ile deneyin.";
+                }
                 return RedirectToAction("Index", "ConfirmMail", new { email = appUser.Email });
             }
             foreach(var item in result.Errors)

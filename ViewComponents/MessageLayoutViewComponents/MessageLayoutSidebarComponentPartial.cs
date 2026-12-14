@@ -1,5 +1,6 @@
 ﻿using IdentityEmail.Context;
 using IdentityEmail.Entities;
+using IdentityEmail.Extensions;
 using IdentityEmail.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -26,12 +27,9 @@ namespace IdentityEmail.ViewComponents.MessageLayoutViewComponents
             var model = new SidebarViewModel
             {
                 Categories = await _context.Categories.ToListAsync(),
-                UnreadCount = await _context.Messages.CountAsync(x =>
-    x.ReceiverEmail == user.Email && !x.IsDraft && !x.IsDeletedByReceiver && !x.IsRead),
-                DraftCount = await _context.Messages.CountAsync(x => (x.SenderEmail == user.Email && x.IsDraft)),
-                StarredCount = await _context.Messages.CountAsync(x =>
-                    (x.ReceiverEmail == user.Email && x.IsStarredByReceiver && !x.IsDeletedByReceiver)
-                 || (x.SenderEmail == user.Email && x.IsStarredBySender && !x.IsDeletedBySender))
+                UnreadCount = await _context.Messages.UnreadOf(user.Email).CountAsync(),
+                DraftCount = await _context.Messages.DraftsOf(user.Email).CountAsync(),
+                StarredCount = await _context.Messages.StarredOf(user.Email).CountAsync()
             };
             return View(model);
         }

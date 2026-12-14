@@ -1,5 +1,6 @@
 ﻿using IdentityEmail.Context;
 using IdentityEmail.Entities;
+using IdentityEmail.Extensions;
 using IdentityEmail.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -27,29 +28,15 @@ namespace IdentityEmail.Controllers
 
             var model = new DashboardViewModel
             {
-                InboxCount = await _context.Messages.CountAsync(x =>
-                    x.ReceiverEmail == user.Email && !x.IsDraft && !x.IsDeletedByReceiver),
-
-                SentCount = await _context.Messages.CountAsync(x =>
-                    x.SenderEmail == user.Email && !x.IsDraft && !x.IsDeletedBySender),
-
-                UnreadCount = await _context.Messages.CountAsync(x =>
-                    x.ReceiverEmail == user.Email && !x.IsDraft && !x.IsDeletedByReceiver && !x.IsRead),
-
-                StarredCount = await _context.Messages.CountAsync(x =>
-                    (x.ReceiverEmail == user.Email && x.IsStarredByReceiver && !x.IsDeletedByReceiver)
-                 || (x.SenderEmail == user.Email && x.IsStarredBySender && !x.IsDeletedBySender)),
-
-                DraftCount = await _context.Messages.CountAsync(x =>
-                    x.SenderEmail == user.Email && x.IsDraft),
-
-                TrashCount = await _context.Messages.CountAsync(x =>
-                    (x.ReceiverEmail == user.Email && x.IsDeletedByReceiver && !x.IsPermanentlyDeletedByReceiver)
-                 || (x.SenderEmail == user.Email && x.IsDeletedBySender && !x.IsPermanentlyDeletedBySender))
+                InboxCount = await _context.Messages.InboxOf(user.Email).CountAsync(),
+                SentCount = await _context.Messages.SentOf(user.Email).CountAsync(),
+                UnreadCount = await _context.Messages.UnreadOf(user.Email).CountAsync(),
+                StarredCount = await _context.Messages.StarredOf(user.Email).CountAsync(),
+                DraftCount = await _context.Messages.DraftsOf(user.Email).CountAsync(),
+                TrashCount = await _context.Messages.TrashOf(user.Email).CountAsync()
             };
 
             var startDate = DateTime.Today.AddDays(-6);
-
 
             var receivedDates = await _context.Messages
                 .Where(x => x.ReceiverEmail == user.Email && !x.IsDraft && x.SendDate >= startDate)
