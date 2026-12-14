@@ -1,42 +1,53 @@
 ﻿@model UserRegisterViewModel
 @{
-    Layout = null;
+    ViewData["Title"] = "Kayıt Ol";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
-<div class="container">
-    <br /><br />
-    <form method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <label>Adınız</label>
-        <input type="text" asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
-        <br />
+<h1 class="auth-title">Hesap oluşturun</h1>
+<p class="auth-subtitle">Birkaç bilgiyle hemen başlayın.</p>
 
-        <label>Soyadınız</label>
-        <input type="text" asp-for="Surname" class="form-control" />
-        <span asp-validation-for="Surname" class="text-danger"></span>
-        <br />
+<form asp-controller="Register" asp-action="SignUp" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
-        <label>Kullanıcı Adınız</label>
-        <input type="text" asp-for="Username" class="form-control" />
-        <span asp-validation-for="Username" class="text-danger"></span>
-        <br />
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Name" class="form-label">Ad</label>
+            <input asp-for="Name" class="form-control" autocomplete="given-name" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Surname" class="form-label">Soyad</label>
+            <input asp-for="Surname" class="form-control" autocomplete="family-name" />
+            <span asp-validation-for="Surname" class="text-danger small"></span>
+        </div>
+    </div>
 
-        <label>Email Adresiniz</label>
-        <input type="text" asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-        <br />
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+        <input asp-for="Username" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Username" class="text-danger small"></span>
+        <div class="form-text">Türkçe karakter kullanmayın (ı, ş, ğ...).</div>
+    </div>
 
-        <label>Şifreniz</label>
-        <input type="password" asp-for="Password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-        <br />
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">E-posta</label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
 
-        <label>Şifre Tekrar</label>
-        <input type="password" asp-for="ConfirmPassword" class="form-control" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-        <br />
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">Şifre</label>
+        <input type="password" asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
 
-        <button class="btn btn-info">Kullanıcıyı Oluştur</button>
-    </form>
-</div>
+    <div class="mb-4">
+        <label asp-for="ConfirmPassword" class="form-label">Şifre (tekrar)</label>
+        <input type="password" asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-auth">Hesap Oluştur</button>
+</form>
+
+<p class="auth-footer">Zaten hesabınız var mı? <a asp-controller="Login" asp-action="SignIn" class="auth-link">Giriş yapın</a></p>

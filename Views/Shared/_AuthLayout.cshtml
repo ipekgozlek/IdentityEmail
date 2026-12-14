@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — Postane</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --app-bg: #F8F6FC;
+            --surface: #FFFFFF;
+            --border: #E4DFF0;
+            --text: #2B2640;
+            --text-muted: #85809A;
+            --sage-strong: #7C6BB0;
+            --sage-hover: #6B5A9F;
+        }
+
+        body {
+            font-family: "Inter", system-ui, sans-serif;
+            font-size: 14px;
+            background: var(--app-bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            margin: 0;
+        }
+
+        .auth-wrap {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .auth-brand-name {
+            font-weight: 700;
+            font-size: 20px;
+            line-height: 1.1;
+        }
+
+        .auth-brand-tag {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .auth-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 28px;
+            box-shadow: 0 8px 30px rgba(43,38,64,.06);
+        }
+
+        .auth-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 10px 12px;
+            border-color: var(--border);
+        }
+
+            .form-control:focus {
+                border-color: var(--sage-strong);
+                box-shadow: 0 0 0 3px rgba(124,107,176,.15);
+            }
+
+        .form-check-input:checked {
+            background-color: var(--sage-strong);
+            border-color: var(--sage-strong);
+        }
+
+        .btn-auth {
+            width: 100%;
+            background: var(--sage-strong);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px;
+            font-weight: 600;
+        }
+
+            .btn-auth:hover {
+                background: var(--sage-hover);
+                color: #fff;
+            }
+
+        .auth-link {
+            color: var(--sage-strong);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .auth-link:hover {
+                text-decoration: underline;
+            }
+
+        .btn-link.auth-link {
+            padding: 0;
+            font-size: 14px;
+        }
+
+        .auth-footer {
+            text-align: center;
+            color: var(--text-muted);
+            margin: 20px 0 0;
+        }
+
+        .validation-summary-errors ul {
+            margin: 0 0 16px;
+            padding-left: 18px;
+        }
+
+        @@media (max-width: 480px) {
+            .auth-card {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrap">
+        <div class="auth-brand">
+            <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#7C6BB0" />
+                <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+                <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="24.5" cy="9.5" r="3.5" fill="#E59AB0" stroke="#7C6BB0" stroke-width="1.5" />
+            </svg>
+            <div class="auth-brand-name">Postane <span class="auth-brand-tag">Kurumsal E-posta</span></div>
+        </div>
+
+        <div class="auth-card">
+            @RenderBody()
+        </div>
+
+        <p class="auth-footer small">© 2026 Postane · Kurumsal E-posta Yönetim Sistemi</p>
+    </div>
+</body>
+</html>

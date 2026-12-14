@@ -22,7 +22,8 @@ namespace IdentityEmail.Controllers
         [HttpPost]
         public async Task<IActionResult> SignIn(UserLoginViewModel userLoginViewModel)
         {
-            var result = await _signInManager.PasswordSignInAsync(
+            if (!ModelState.IsValid) return View(userLoginViewModel);
+                var result = await _signInManager.PasswordSignInAsync(
                 userLoginViewModel.Username,
                 userLoginViewModel.Password,
                 userLoginViewModel.RememberMe,

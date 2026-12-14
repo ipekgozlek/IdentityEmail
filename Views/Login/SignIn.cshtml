@@ -1,31 +1,40 @@
 ﻿@model UserLoginViewModel
-
 @{
-    Layout = null;
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+<h1 class="auth-title">Tekrar hoş geldiniz</h1>
+<p class="auth-subtitle">Hesabınıza giriş yapın.</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
 <form asp-controller="Login" asp-action="SignIn" method="post">
-    <div class="container">
-        <br /><br />
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success">@TempData["Success"]</div>
-        }
-        <label>Kullanıcı Adı</label>
-        <input type="text" asp-for="Username" class="form-control" />
-        <br />
-        <label>Şifre</label>
-        <input type="password" asp-for="Password" class="form-control" />
-        <br />
-       
-<div class="form-check">
-    <input type="checkbox" asp-for="RememberMe" class="form-check-input" />
-    <label asp-for="RememberMe" class="form-check-label">Beni Hatırla</label>
-</div>
-<br />
-        <button class="btn btn-info">Giriş Yap</button>
-        <a asp-controller="Password" asp-action="ForgotPassword" class="d-block mt-3">Şifremi unuttum</a>
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+        <input asp-for="Username" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Username" class="text-danger small"></span>
     </div>
+
+    <div class="mb-2">
+        <label asp-for="Password" class="form-label">Şifre</label>
+        <input type="password" asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+            <input type="checkbox" asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label">Beni hatırla</label>
+        </div>
+        <a asp-controller="Password" asp-action="ForgotPassword" class="auth-link">Şifremi unuttum</a>
+    </div>
+
+    <button type="submit" class="btn btn-auth">Giriş Yap</button>
 </form>
+
+<p class="auth-footer">Hesabınız yok mu? <a asp-controller="Register" asp-action="SignUp" class="auth-link">Kayıt olun</a></p>

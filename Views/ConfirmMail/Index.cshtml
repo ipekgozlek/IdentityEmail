@@ -1,35 +1,30 @@
 ﻿@model ConfirmMailViewModel
 @{
-    Layout = null;
+    ViewData["Title"] = "E-posta Doğrulama";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+<h1 class="auth-title">E-postanızı doğrulayın</h1>
+<p class="auth-subtitle"><b>@Model.Email</b> adresine gönderilen 6 haneli kodu girin.</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
-<div class="container">
-    <br /><br />
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-success">@TempData["Message"]</div>
-    }
-    <form method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-controller="ConfirmMail" asp-action="Index" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+    <input type="hidden" asp-for="Email" />
 
-    
-        <p><b>@Model.Email</b> adresine gönderilen 6 haneli kodu girin.</p>
-        <input type="hidden" asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-        <br />
+    <div class="mb-4">
+        <label asp-for="ConfirmCode" class="form-label">Doğrulama kodu</label>
+        <input type="number" asp-for="ConfirmCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" />
+        <span asp-validation-for="ConfirmCode" class="text-danger small"></span>
+    </div>
 
-        <label>Onay Kodu</label>
-        <input type="number" asp-for="ConfirmCode" class="form-control" />
-        <span asp-validation-for="ConfirmCode" class="text-danger"></span>
-        <br />
+    <button type="submit" class="btn btn-auth">Doğrula</button>
+</form>
 
-      
-
-        <button class="btn btn-info">Doğrula</button>
-    </form>
-
-    <form asp-action="ResendCode" method="post">
-        <input type="hidden" name="email" value="@Model.Email" />
-        <button class="btn btn-link">Kodu tekrar gönder</button>
-    </form>
+<form asp-controller="ConfirmMail" asp-action="ResendCode" method="post" class="auth-footer">
+    <input type="hidden" name="email" value="@Model.Email" />
+    Kod gelmedi mi? <button type="submit" class="btn btn-link auth-link">Tekrar gönder</button>
+</form>
