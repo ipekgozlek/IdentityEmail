@@ -57,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statusCode={0}");
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
