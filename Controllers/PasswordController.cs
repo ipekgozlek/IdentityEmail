@@ -6,15 +6,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IdentityEmail.Controllers
 {
-    public class PasswordController : Controller 
+    public class PasswordController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IEmailService _emailService;
+        private readonly ILogger<PasswordController> _logger;
 
-        public PasswordController(UserManager<AppUser> userManager, IEmailService emailService)
+        public PasswordController(UserManager<AppUser> userManager, IEmailService emailService, ILogger<PasswordController> logger)
         {
             _userManager = userManager;
             _emailService = emailService;
+            _logger = logger;
         }
 
         public IActionResult ForgotPassword()
@@ -30,18 +32,23 @@ namespace IdentityEmail.Controllers
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user != null && user.EmailConfirmed)
             {
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user); 
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-                
                 var link = Url.Action("ResetPassword", "Password",
                     new { email = user.Email, token = token }, Request.Scheme);
 
-                await _emailService.SendAsync(user.Email, user.Name + " " + user.Surname,
-                    "Şifre Sıfırlama",
-                    "Şifrenizi sıfırlamak için bağlantıya tıklayın (30 dakika geçerli):\n\n" + link);
+                try
+                {
+                    await _emailService.SendAsync(user.Email, user.Name + " " + user.Surname,
+                        "Şifre Sıfırlama",
+                        "Şifrenizi sıfırlamak için bağlantıya tıklayın (30 dakika geçerli):\n\n" + link);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Şifre sıfırlama maili gönderilemedi: {Email}", user.Email);
+                }
             }
 
-         
             TempData["Message"] = "Bu e-posta kayıtlıysa şifre sıfırlama bağlantısı gönderildi.";
             return RedirectToAction("ForgotPassword");
         }
