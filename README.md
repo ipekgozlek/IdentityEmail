@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📮 Postane — Kurumsal E-posta Yönetim Sistemi
+#  Postane — Kurumsal E-posta Yönetim Sistemi
 
 **ASP.NET Core Identity ile kimlik doğrulama, MailKit ile e-posta doğrulama ve kullanıcıya özel mesaj yönetimi sunan, uçtan uca bir kurumsal e-posta uygulaması.**
 
@@ -337,8 +337,7 @@ Uygulama **MonsterASP.NET** üzerinde IIS + Web Deploy ile yayınlanmaktadır:
 3. Migration'lar uzak veritabanına uygulanır: `Update-Database -Connection '<canlı connection string>'`
 4. Visual Studio → **Publish** → Web Deploy profili ile yayınlanır.
 
-> [!NOTE]
-> Canlı demo ücretsiz bir barındırma planında çalışmaktadır. Bu planda dış SMTP bağlantıları kısıtlı olabildiğinden doğrulama ve şifre sıfırlama e-postaları canlıda gönderilemeyebilir; uygulama bu durumda çökmez, hatayı loglayıp kullanıcıya bilgi verir. Tüm e-posta akışları lokal kurulumda çalışmaktadır.
+
 
 ---
 
