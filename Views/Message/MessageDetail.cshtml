@@ -1,57 +1,362 @@
-﻿@model Message
+﻿@using System.Globalization
+@model Message
 @{
     ViewData["Title"] = "Mesaj Detayı";
     Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    bool isReceiver = ViewBag.IsReceiver;
+    bool isStarred = ViewBag.IsStarred;
+    int? categoryId = ViewBag.CategoryId;
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var categoryName = categories.FirstOrDefault(c => c.CategoryId == categoryId)?.CategoryName;
 }
 
-<div class="container py-4">
-    @if (ViewBag.IsReceiver)
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    // "ayse.demir@ornek.com" -> "AD"
+    public string Initials(string? email)
     {
-        <a asp-action="Inbox" class="btn btn-sm btn-light mb-3">← Gelen Kutusu</a>
+        if (string.IsNullOrWhiteSpace(email)) return "?";
+        var parts = email.Split('@')[0].Split(new[] { '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(Tr);
+        return (parts[0][0].ToString() + parts[^1][0]).ToUpper(Tr);
     }
-    else
+
+    // Inbox ile aynı etiket renkleri
+    public string LabelClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
     {
-        <a asp-action="Sendbox" class="btn btn-sm btn-light mb-3">← Gönderilenler</a>
+        "iş" => "label-work",
+        "kişisel" => "label-personal",
+        "önemli" => "label-important",
+        "eğitim" => "label-support",
+        "finans" => "label-invoice",
+        _ => "label-work"
+    };
+}
+
+<style>
+    .detail-container {
+        max-width: 980px;
     }
-    <h3>@Model.Subject</h3>
-    <p class="mb-1"><b>Gönderen:</b> @Model.SenderEmail</p>
-    <p class="mb-1"><b>Alıcı:</b> @Model.ReceiverEmail</p>
-    <p class="text-muted"><b>Tarih:</b> @Model.SendDate.ToString("dd.MM.yyyy HH:mm")</p>
-    <hr />
 
-    <div style="white-space: pre-wrap;">@Model.MessageDetail</div>
-    <hr />
-
-    <a asp-action="Forward" asp-route-id="@Model.MessageId" class="btn btn-outline-secondary">İlet</a>
-    <form asp-action="MoveToTrash" method="post" class="d-inline">
-        <input type="hidden" name="id" value="@Model.MessageId" />
-        <button class="btn btn-outline-danger">🗑️ Sil</button>
-    </form>
-    <form asp-action="ToggleStar" method="post" class="d-inline">
-        <input type="hidden" name="id" value="@Model.MessageId" />
-        <button class="btn btn-outline-warning">@(ViewBag.IsStarred ? "★ Yıldızı kaldır" : "☆ Yıldızla")</button>
-    </form>
-
-
-    @if (ViewBag.IsReceiver)
-    {
-        <a asp-action="Reply" asp-route-id="@Model.MessageId" class="btn btn-primary">Yanıtla</a>
-
-        <form asp-action="MarkAsUnread" method="post" class="d-inline">
-            <input type="hidden" name="id" value="@Model.MessageId" />
-            <button class="btn btn-outline-dark">Okunmadı yap</button>
-        </form>
+    .detail-alert {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--sage-soft);
+        color: var(--sage-hover);
+        font-size: 14px;
+        font-weight: 500;
     }
+
+    /* Üst araç çubuğu */
+    .detail-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        min-height: 52px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-soft);
+    }
+
+        .detail-toolbar form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+    .toolbar-spacer {
+        flex: 1;
+    }
+
+    .detail-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-2);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color .15s, color .15s;
+    }
+
+        .detail-action:hover {
+            background: var(--sage-soft);
+            color: var(--sage-strong);
+        }
+
+        .detail-action.is-starred i {
+            color: #CDA45A;
+        }
+
+        .detail-action.is-danger:hover {
+            background: var(--label-important-bg);
+            color: var(--label-important-text);
+        }
+
+    /* Başlık + kişiler */
+    .detail-header {
+        padding: 24px 28px 0;
+    }
+
+    .detail-subject {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        word-break: break-word;
+    }
+
+        .detail-subject .mail-label {
+            font-size: 12px;
+            letter-spacing: 0;
+        }
+
+    .detail-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .detail-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .detail-people {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .detail-from {
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-all;
+    }
+
+    .detail-to {
+        font-size: 13px;
+        color: var(--text-muted);
+        word-break: break-all;
+    }
+
+    .detail-date {
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    /* Mesaj gövdesi */
+    .detail-body {
+        padding: 24px 28px 32px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.7;
+        font-size: 15px;
+        color: var(--text-2);
+    }
+
+    /* Alt çubuk: yanıtla / ilet / etiket */
+    .detail-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 28px;
+        border-top: 1px solid var(--border);
+        background: var(--surface-soft);
+    }
+
+    .detail-footer-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-app {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-app-primary {
+        border: 0;
+        background: var(--sage-strong);
+        color: #fff;
+    }
+
+        .btn-app-primary:hover {
+            background: var(--sage-hover);
+            color: #fff;
+        }
+
+    .detail-tag-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+        .detail-tag-form .form-select {
+            width: auto;
+            min-width: 150px;
+            height: 36px;
+            border-color: var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-2);
+        }
+
+            .detail-tag-form .form-select:focus {
+                border-color: var(--sage);
+                box-shadow: 0 0 0 3px rgba(124, 107, 176, .15);
+            }
+
+    @@media (max-width: 575.98px) {
+        .detail-header, .detail-meta, .detail-body, .detail-footer {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .detail-subject {
+            font-size: 19px;
+        }
+
+        .detail-meta {
+            flex-wrap: wrap;
+        }
+
+        .detail-date {
+            width: 100%;
+            padding-left: 54px;
+        }
+
+        .detail-action span {
+            display: none;
+        }
+        /* mobilde sadece ikon */
+        .detail-tag-form, .detail-tag-form .form-select {
+            width: 100%;
+        }
+    }
+</style>
+
+<main class="inbox-container detail-container">
+
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success mt-3">@TempData["Success"]</div>
+        <div class="detail-alert"><i class="bi bi-check-circle"></i> @TempData["Success"]</div>
     }
-    <form asp-action="SetCategory" method="post" class="d-flex gap-2 align-items-center mt-3">
-        <input type="hidden" name="id" value="@Model.MessageId" />
-        <select name="categoryId" class="form-select form-select-sm" style="width:auto"
-                asp-items="@(new SelectList((List<Category>)ViewBag.Categories, "CategoryId", "CategoryName", (int?)ViewBag.CategoryId))">
-            <option value="">Etiket yok</option>
-        </select>
-        <button class="btn btn-sm btn-outline-primary">🏷️ Etiketi kaydet</button>
-    </form>
-</div>
+
+    <section class="inbox-panel">
+
+        <!-- Üst araç çubuğu -->
+        <div class="detail-toolbar">
+            @if (isReceiver)
+            {
+                <a asp-action="Inbox" class="detail-action" title="Gelen Kutusu"><i class="bi bi-arrow-left"></i><span>Gelen Kutusu</span></a>
+            }
+            else
+            {
+                <a asp-action="Sendbox" class="detail-action" title="Gönderilenler"><i class="bi bi-arrow-left"></i><span>Gönderilenler</span></a>
+            }
+
+            <span class="toolbar-spacer"></span>
+
+            <form asp-action="ToggleStar" method="post">
+                <input type="hidden" name="id" value="@Model.MessageId" />
+                <button type="submit" class="detail-action @(isStarred ? "is-starred" : "")" title="@(isStarred ? "Yıldızı kaldır" : "Yıldızla")">
+                    <i class="bi @(isStarred ? "bi-star-fill" : "bi-star")"></i><span>@(isStarred ? "Yıldızı kaldır" : "Yıldızla")</span>
+                </button>
+            </form>
+
+            @if (isReceiver)
+            {
+                <form asp-action="MarkAsUnread" method="post">
+                    <input type="hidden" name="id" value="@Model.MessageId" />
+                    <button type="submit" class="detail-action" title="Okunmadı yap">
+                        <i class="bi bi-envelope"></i><span>Okunmadı yap</span>
+                    </button>
+                </form>
+            }
+
+            <form asp-action="MoveToTrash" method="post">
+                <input type="hidden" name="id" value="@Model.MessageId" />
+                <button type="submit" class="detail-action is-danger" title="Sil">
+                    <i class="bi bi-trash3"></i><span>Sil</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Konu + etiket -->
+        <div class="detail-header">
+            <h1 class="detail-subject">
+                @(string.IsNullOrWhiteSpace(Model.Subject) ? "(Konu yok)" : Model.Subject)
+                @if (!string.IsNullOrEmpty(categoryName))
+                {
+                    <span class="mail-label @LabelClass(categoryName)">@categoryName</span>
+                }
+            </h1>
+        </div>
+
+        <!-- Gönderen / alıcı / tarih -->
+        <div class="detail-meta">
+            <span class="detail-avatar avatar-sage">@Initials(Model.SenderEmail)</span>
+            <div class="detail-people">
+                <div class="detail-from">@Model.SenderEmail</div>
+                <div class="detail-to">Kime: @Model.ReceiverEmail</div>
+            </div>
+            <time class="detail-date" datetime="@Model.SendDate.ToString("s")">@Model.SendDate.ToString("d MMMM yyyy, HH:mm", tr)</time>
+        </div>
+
+        <!-- Mesaj içeriği (pre-wrap: satır boşluklarını korur, o yüzden etiketle aynı satırda) -->
+        <div class="detail-body">@Model.MessageDetail</div>
+
+        <!-- Yanıtla / ilet / etiket -->
+        <div class="detail-footer">
+            <div class="detail-footer-actions">
+                @if (isReceiver)
+                {
+                    <a asp-action="Reply" asp-route-id="@Model.MessageId" class="btn btn-app btn-app-primary"><i class="bi bi-reply"></i> Yanıtla</a>
+                }
+                <a asp-action="Forward" asp-route-id="@Model.MessageId" class="btn btn-app btn-app-light"><i class="bi bi-forward"></i> İlet</a>
+            </div>
+
+            <form asp-action="SetCategory" method="post" class="detail-tag-form">
+                <input type="hidden" name="id" value="@Model.MessageId" />
+                <select name="categoryId" class="form-select" aria-label="Etiket"
+                        asp-items="@(new SelectList(categories, "CategoryId", "CategoryName", categoryId))">
+                    <option value="">Etiket yok</option>
+                </select>
+                <button type="submit" class="btn btn-app btn-app-light" title="Etiketi kaydet"><i class="bi bi-tag"></i></button>
+            </form>
+        </div>
+    </section>
+</main>
