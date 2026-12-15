@@ -3,11 +3,13 @@ using IdentityEmail.Entities;
 using IdentityEmail.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<EmailContext>();
+builder.Services.AddDbContext<EmailContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>

@@ -7,9 +7,8 @@ namespace IdentityEmail.Context
 {
     public class EmailContext : IdentityDbContext<AppUser>
     {
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public EmailContext(DbContextOptions<EmailContext> options) : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;initial catalog=IdentityEmailDbNight;integrated security=true;trust server certificate=true");
         }
 
         public DbSet<Category> Categories { get; set; }
