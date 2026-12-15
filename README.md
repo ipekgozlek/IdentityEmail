@@ -119,6 +119,15 @@ Projenin odağı yalnızca ekranlar değil, arkasındaki doğru kurgudur:
   </tr>
 </table>
 
+### Mobil Görünüm
+
+<table>
+  <tr>
+    <td align="center"><b>Gelen Kutusu</b><br><img src="docs/screenshots/mobil-inbox.jpg" alt="Mobil Gelen Kutusu" width="260"></td>
+    <td align="center"><b>Menü</b><br><img src="docs/screenshots/mobil-menu.jpg" alt="Mobil Menü" width="260"></td>
+  </tr>
+</table>
+
 ---
 
 ## 🧰 Teknolojiler
