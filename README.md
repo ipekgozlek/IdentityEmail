@@ -89,24 +89,33 @@ Projenin odağı yalnızca ekranlar değil, arkasındaki doğru kurgudur:
 
 <table>
   <tr>
-    <td align="center"><b>Gelen Kutusu</b><br><img src="docs/screenshots/inbox.png" alt="Gelen Kutusu" width="440"></td>
-    <td align="center"><b>Mesaj Detayı</b><br><img src="docs/screenshots/message-detail.png" alt="Mesaj Detayı" width="440"></td>
+    <td align="center"><b>Gelen Kutusu</b><br><img src="docs/screenshots/inbox.jpg" alt="Gelen Kutusu" width="440"></td>
+    <td align="center"><b>Mesaj Detayı</b><br><img src="docs/screenshots/detail.jpg" alt="Mesaj Detayı" width="440"></td>
   </tr>
   <tr>
-    <td align="center"><b>Yeni Mesaj</b><br><img src="docs/screenshots/compose.png" alt="Yeni Mesaj" width="440"></td>
-    <td align="center"><b>Etiket Görünümü</b><br><img src="docs/screenshots/tag.png" alt="Etiket Görünümü" width="440"></td>
+    <td align="center"><b>Yeni Mesaj</b><br><img src="docs/screenshots/new.jpg" alt="Yeni Mesaj" width="440"></td>
+    <td align="center"><b>Etiket Görünümü</b><br><img src="docs/screenshots/etiket.jpg" alt="Etiket Görünümü" width="440"></td>
   </tr>
   <tr>
-    <td align="center"><b>Çöp Kutusu</b><br><img src="docs/screenshots/trash.png" alt="Çöp Kutusu" width="440"></td>
-    <td align="center"><b>Profil</b><br><img src="docs/screenshots/profile.png" alt="Profil" width="440"></td>
+    <td align="center"><b>Gönderilenler</b><br><img src="docs/screenshots/gonder.jpg" alt="Gönderilenler" width="440"></td>
+    <td align="center"><b>Profil</b><br><img src="docs/screenshots/profile.jpg" alt="Profil" width="440"></td>
   </tr>
   <tr>
-    <td align="center"><b>Giriş</b><br><img src="docs/screenshots/signin.png" alt="Giriş" width="440"></td>
-    <td align="center"><b>E-posta Doğrulama</b><br><img src="docs/screenshots/confirm-mail.png" alt="E-posta Doğrulama" width="440"></td>
+    <td align="center"><b>Giriş</b><br><img src="docs/screenshots/giris.jpg" alt="Giriş" width="440"></td>
+    <td align="center"><b>Kayıt</b><br><img src="docs/screenshots/kaydol.jpg" alt="Kayıt" width="440"></td>
+  </tr>
+</table>
+
+### Hata Sayfaları
+
+<table>
+  <tr>
+    <td align="center"><b>401 · Yetkisiz</b><br><img src="docs/screenshots/hata-401.jpg" alt="401 Sayfası" width="440"></td>
+    <td align="center"><b>403 · Erişim Engellendi</b><br><img src="docs/screenshots/hata-403.jpg" alt="403 Sayfası" width="440"></td>
   </tr>
   <tr>
-    <td align="center"><b>404 Sayfası</b><br><img src="docs/screenshots/error-404.png" alt="404 Sayfası" width="440"></td>
-    <td align="center"><b>Mobil Görünüm</b><br><img src="docs/screenshots/mobile.png" alt="Mobil Görünüm" width="220"></td>
+    <td align="center"><b>404 · Sayfa Bulunamadı</b><br><img src="docs/screenshots/hata-404.jpg" alt="404 Sayfası" width="440"></td>
+    <td align="center"><b>500 · Sunucu Hatası</b><br><img src="docs/screenshots/hata-500.jpg" alt="500 Sayfası" width="440"></td>
   </tr>
 </table>
 
