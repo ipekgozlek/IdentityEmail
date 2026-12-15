@@ -30,7 +30,7 @@
         </svg>
         <div class="sidebar-brand-name">
             Postane
-            <span class="sidebar-brand-tag">Kurumsal E-posta</span>
+            <span class="sidebar-brand-tagline">Kurumsal E-posta</span>
         </div>
     </div>
 
@@ -86,7 +86,7 @@
 
         <div class="sidebar-heading">Hesap</div>
         <ul class="sidebar-menu">
-            <li><a asp-controller="Profile" asp-action="Index" class="sidebar-link"><i class="bi bi-person"></i>Profilim</a></li>
+            <li><a asp-controller="Profile" asp-action="Index" class="sidebar-link @Active("Profile", "Index")"><i class="bi bi-person"></i>Profilim</a></li>
             <li>
                 <a asp-controller="Profile" asp-action="ChangePassword" class="sidebar-link @Active("Profile", "ChangePassword")">
                     <i class="bi bi-gear"></i>Ayarlar

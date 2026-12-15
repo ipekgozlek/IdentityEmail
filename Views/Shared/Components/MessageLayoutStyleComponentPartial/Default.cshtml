@@ -1258,5 +1258,49 @@
                 border-radius: var(--radius-sm);
             }
         }
+        /* =========================================================
+                   8. BOOTSTRAP RENKLERİNİ TEMAYA UYDUR
+                   ========================================================= */
+        :root {
+            --bs-link-color-rgb: 124, 107, 176;
+            --bs-link-hover-color-rgb: 107, 90, 159;
+        }
+
+        .btn-primary {
+            --bs-btn-bg: var(--sage-strong);
+            --bs-btn-border-color: var(--sage-strong);
+            --bs-btn-hover-bg: var(--sage-hover);
+            --bs-btn-hover-border-color: var(--sage-hover);
+            --bs-btn-active-bg: var(--sage-hover);
+            --bs-btn-active-border-color: var(--sage-hover);
+            --bs-btn-disabled-bg: var(--sage-strong);
+            --bs-btn-disabled-border-color: var(--sage-strong);
+            --bs-btn-focus-shadow-rgb: 124, 107, 176;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: var(--sage-strong);
+            --bs-btn-border-color: var(--sage);
+            --bs-btn-hover-bg: var(--sage-soft);
+            --bs-btn-hover-color: var(--sage-hover);
+            --bs-btn-hover-border-color: var(--sage);
+            --bs-btn-active-bg: var(--sage-soft);
+            --bs-btn-active-color: var(--sage-hover);
+            --bs-btn-active-border-color: var(--sage);
+            --bs-btn-focus-shadow-rgb: 124, 107, 176;
+        }
+
+        .alert-success,
+        .alert-info {
+            --bs-alert-bg: var(--sage-soft);
+            --bs-alert-color: var(--sage-hover);
+            --bs-alert-border-color: var(--border);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(124, 107, 176, .15);
+        }
     </style>
 </head>
