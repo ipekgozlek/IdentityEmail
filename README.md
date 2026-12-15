@@ -13,7 +13,7 @@
 
 ### [🌐 Canlı Demo → postane-mail.doasp.net](https://postane-mail.doasp.net)
 
-<img src="docs/screenshots/dashboard.png" alt="Postane Dashboard" width="900">
+<img src="docs/screenshots/dashboard.jpg" alt="Postane Dashboard" width="900">
 
 </div>
 
