@@ -1,4 +1,5 @@
 ﻿using IdentityEmail.Models;
+using MailKit.Security;
 using MailKit;
 using MailKit.Net.Smtp;
 using MimeKit;
@@ -35,10 +36,18 @@ namespace IdentityEmail.Services
             mimeMessage.Body = bodyBuilder.ToMessageBody();
 
 
-            SmtpClient smtpClient = new SmtpClient();// Not: MailKit'in SmtpClient'ı kullanılıyor (System.Net.Mail'deki değil)
+            using var smtpClient = new SmtpClient();
 
+            var host = _configuration["Smtp:Host"];
+            var port = _configuration.GetValue<int>("Smtp:Port");
 
-            await smtpClient.ConnectAsync(_configuration["Smtp:Host"], _configuration.GetValue<int>("Smtp:Port"), false);
+            // 465: bağlantı baştan şifreli açılır.
+            // 587: düz bağlanır, sonra TLS'e geçer. TLS'e geçemezse hata verir, şifresiz devam etmez.
+            var secureOption = port == 465
+                ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls;
+
+            await smtpClient.ConnectAsync(host, port, secureOption);
             await smtpClient.AuthenticateAsync(_configuration["Smtp:Email"], _configuration["Smtp:Password"]);
             await smtpClient.SendAsync(mimeMessage); // Not: MailKit'in SmtpClient'ı kullanılıyor (System.Net.Mail'deki değil)
           
