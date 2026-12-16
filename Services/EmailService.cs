@@ -1,6 +1,5 @@
-﻿using IdentityEmail.Models;
-using MailKit.Security;
-using MailKit;
+﻿using MailKit.Security;
+
 using MailKit.Net.Smtp;
 using MimeKit;
 
